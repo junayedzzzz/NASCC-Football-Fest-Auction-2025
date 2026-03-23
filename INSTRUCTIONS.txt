@@ -1,0 +1,10 @@
+Four Icons: Goalkeeper, Defender, Midfielder, Attacker
+
+Name Change:           HTML Code: 157
+Player No. Change:     HTML Code: 179
+Batch Change:          HTML Code: 189
+Available Change:      HTML Code: 201
+Picture Change:        HTML Code: 210
+Picture Size Change:   HTML Code: 1154, 1167
+Picture Move Change:   HTML Code: 1175, 1176
+Team Name Change:      HTML Code: 240, 529, 566

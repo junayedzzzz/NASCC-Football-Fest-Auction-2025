@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Team Summary</title>
+<meta charset="UTF-8">
+<style>
+    body {
+        background: #111;
+        color: white;
+        font-family: Arial, sans-serif;
+        padding: 20px;
+    }
+
+    #teamContainer {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+    padding: 20px;
+    }
+
+
+    .team-box {
+        background: #222;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .team-title {
+        font-size: 26px;
+        font-weight: bold;
+        margin-bottom: 6px;
+        text-align: center;
+    }
+
+    .team-remaining {
+        font-size: 18px;
+        margin-bottom: 12px;
+        color: #bbb;
+        text-align: center;
+    }
+
+    .player-entry {
+        font-size: 15px;
+        margin: 2px 0;
+        text-align: center;
+
+    }
+
+    /* ============================
+   ADD THIS NEW CASH CSS BELOW
+   ============================ */
+#cashSidebar ul li {
+    display: flex;
+    justify-content: space-between;
+    font-family: Segoe UI;
+    font-size: 16px;
+    text-align: left;
+    padding: 4px 0;
+}
+
+#cashSidebar .teamName {
+    width: 150px;
+    text-align: left;
+}
+
+#cashSidebar .teamCash {
+    width: 70px;
+    text-align: right;
+    font-weight: bold;
+    font-size: 22px;
+}
+
+#hotSidebar .hot-row {
+    display: flex;
+    align-items: center;         /* center vertically */
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+/* INDEX column - SAME width style as Milan, 90 */
+#hotSidebar .hot-index {
+    width: 3px;                 /* FIXED column */
+    text-align: left;          /* SAME as Milan */
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+/* NAME column - ONLY this one can grow */
+#hotSidebar .hot-name {
+    flex: 1;                     /* FULLY expandable */
+    white-space: normal;         /* allow wrapping */
+    overflow: visible;
+    line-height: 1.3;
+    text-align: center;
+    width: 50px;
+}
+
+/* TEAM column - FIXED */
+#hotSidebar .hot-team {
+    width: 35px;                 /* FIXED column */
+    text-align: center;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 8px;
+}
+
+/* PRICE column - FIXED */
+#hotSidebar .hot-price {
+    width: 70px;                 /* FIXED column */
+    text-align: center;          /* SAME as index, Milan */
+    white-space: nowrap;
+    font-weight: bold;
+    flex-shrink: 0;
+    font-size: 25px;
+}
+</style>
+
+</head>
+<body>
+
+<h1 style="text-align: center;">NASCC FOOTBALL FEST 2025 SEASON 1</h1>
+<h4 style="text-align: center;">TEAM SQUAD SUMMARY</h4>
+
+<div id="teamContainer"></div>
+
+<script>
+const TEAM_NAMES = {    // TEAM
+    A: "Team Azhar",
+    B: "Team Shihab",
+    C: "Team Rayeed",
+    D: "Team Fahim",
+    E: "Team Nabil",
+    F: "Team Sadab",
+    G: "Team Isnain",
+    H: "Team Meheraj",
+    I: "Team Adnan",
+    J: "Team Sami"
+};
+
+function mapPosition(pos) {
+    pos = pos.toLowerCase();
+    if (pos.includes("goalkeeper")) return "(GK)";
+    if (pos.includes("defender")) return "(DEF)";
+    if (pos.includes("midfielder")) return "(MID)";
+    if (pos.includes("attacker")) return "(FW)";
+    return "";
+}
+
+function loadState() {
+    const raw = localStorage.getItem("auctionState_v1");
+    if (!raw) return null;
+    return JSON.parse(raw);
+}
+
+const state = loadState();
+if (!state) {
+    document.body.innerHTML = "<h1>No auction data found.</h1>";
+}
+
+function fileName(num) {
+    return "Player " + String(num).padStart(2, "0") + ".html";
+}
+
+async function loadPlayerInfo(num) {
+    // 🔥 FORCE CUSTOM PLAYER NAMES HERE
+    const forcedNames = {
+    1: "Ealid Kader Ayman (FW)",     
+    2: "Sirajul Eleas (FW)",     
+    3: "Ruhul Hamza Sahil (FW)",     
+    4: "Irfan Iqbal (FW)",     
+    5: "Md Anas (FW)",     
+    6: "Mahir Ashab Uddin (FW)",     
+    7: "Akib Fattah (FW)",     
+    8: "Tazwan Mahmud (FW)",     
+    9: "Rakibul Hoque (FW)",     
+    10: "Ahanaf Chy (FW)",     
+    11: "Mohammad Taif (FW)",     
+    12: "Shafayet Jamil Rabbi (FW)",     
+    13: "Monuwarul Islam Wasi (FW)",     
+    14: "Mubtasim Ashab (FW)",     
+    15: "Adnan Hossain (FW)",     
+    16: "Jisan Shahriar (FW)",     
+    17: "Rayan Bin Emran (FW)",     
+    18: "Montakim Chowdhury (FW)",     
+    19: "Sameer Al Zubair (FW)",     
+    20: "Robiul Hossain Chowdhury (MF)",     
+    21: "Wazih Towsif (MF)",     
+    22: "Sajidul Islam (MF)",     
+    23: "Mishkat Ur Rahman (MF)",     
+    24: "Mahadi Alam (MF)",     
+    25: "Aadeed Al Mamun (MF)",     
+    26: "Atayat (MF)",     
+    27: "Ainan Newaz (MF)",     
+    28: "Hasib (MF)",     
+    29: "Mahin Sadman (MF)",     
+    30: "Mosaddique Islam Araf (MF)",     
+    31: "Talha Mahmood Chowdhury (MF)",     
+    32: "Ahanaf Siraj Akil (MF)",     
+    33: "Hossain Sharif (MF)",     
+    34: "Mobinur Rahman (MF)",     
+    35: "Saad Sadid Bin Islam (MF)",     
+    36: "Annan Abdullah (MF)",     
+    37: "Ayan Karim (MF)",     
+    38: "Arham Easin (MF)",     
+    39: "Amzad Hossain (MF)",     
+    40: "Nasif Sadat (MF)",     
+    41: "Ajmain Mahmud (MF)",     
+    42: "Sadman Sameen (MF)",     
+    43: "Ariful Islam Rafin (MF)",     
+    44: "Abdullah Mutasim As Safi (MF)",     
+    45: "Ahnaf Abrar Nasif (MF)",     
+    46: "Md Nadid Hoq (MF)",     
+    47: "Sifat Shahriar Isan (MF)",     
+    48: "Abreeq Ariz (MF)",     
+    49: "Neaz Uddin Efon (MF)",     
+    50: "Tashauf Tahmeed Nihan (MF)",     
+    51: "Muhtasim Hossain (MF)",     
+    52: "Tazbvir Ahmed (MF)",     
+    53: "Omkar Dutta (MF)",     
+    54: "Md Rezuan (MF)",     
+    55: "Arman Shaeed (MF)",     
+    56: "Abrar Amin (MF)",     
+    57: "Mahdin Bin Mukit (DF)",     
+    58: "Arshad Siraj Adil (DF)",     
+    59: "Zunayed (DF)",     
+    60: "MD Samiul Islam (DF)",     
+    61: "Nowrid Hossain Mardin (DF)",     
+    62: "Md Sajid Alam (DF)",     
+    63: "Mirazur Rahman (DF)",     
+    64: "Afiul Afnam (DF)",     
+    65: "Amir Arham Arosh (DF)",     
+    66: "Akhyar Al Jawad (DF)",     
+    67: "Ishtiaq Ayan (DF)",     
+    68: "Arko Dey (DF)",     
+    69: "Md Mumit Hossain (DF)",     
+    70: "Junayet Hasan (DF)",     
+    71: "Tahsin Rahman (DF)",     
+    72: "Mashnun Alam Chowdhury (DF)",     
+    73: "Md Tartil Rashed Kabbo (DF)",     
+    74: "Atik Mohammad Amer (DF)",     
+    75: "Efad Bin Elias (DF)",     
+    76: "Tahmid Nahian (DF)",     
+    77: "Bakhtier Mahin Al Erfan (DF)",     
+    78: "Zuhayer (DF)",     
+    79: "Shakhawat Hossain (DF)",     
+    80: "Afaf Ajmain (DF)",     
+    81: "Mohammad Muktadir (DF)",     
+    82: "Faiq Azmainul Hoque (DF)",     
+    83: "Ashadul Hossain Nahin (DF)",     
+    84: "Abrar Alvi (GK)",     
+    85: "Tahmid Muhammad Zuhair (GK)",     
+    86: "Mohammad Tasnim (GK)",     
+    87: "Junayed Ahmed (GK)",     
+    88: "Tahamim Mahmud (GK)",     
+    89: "Sheikh Md Sajedur Rahman (GK)",     
+    90: "Md Mosaubbirul Islam (GK)",     
+    91: "Ibtehaz Al Isnain (MF)",     
+    92: "Sadab Hossain (MF)",     
+    93: "Nabil Bin Reza (GK)",     
+    94: "Fahim Siddique (DF)",     
+    95: "Robiul Hossain (FW)",     
+    96: "Azharul Hoque (FW)",     
+    97: "Mohammad Shihab (MF)",     
+    98: "Meheraj Uddin (MF)",     
+    99: "Rayeed Ahmed (MF)",
+    100: "Sakidul Adnan (MF)",     
+    101: "Ajwad Ahmed Adiyan (DF)",     
+    102: "Tamjid Daiyan Hassan (DF)",     
+    103: "Ayman Hossen (FW)",     
+    104: "Fahim Siddiquei (FW)",     
+    105: "Muhaimin Siddique (FW)",     
+    106: "Ifrahim Arham (DF)",     
+    107: "Shakib Al Shahriar Likhon (FW)",     
+    108: "Tanjim Mahabub Nabil (FW)",     
+    109: "Zamir Ahmed Rafi (MF)",
+    110: "K.M. Samir Uddin (GK)"
+};
+
+
+    // If forced name exists, return immediately (no fetch)
+    if (forcedNames[num]) {
+        return { name: forcedNames[num], position: "" };
+    }
+
+    // Otherwise load the real file
+    const file = fileName(num);
+    try {
+        const res = await fetch(file);
+        const html = await res.text();
+        const div = document.createElement("div");
+        div.innerHTML = html;
+
+        // Default values
+        let name = "Player " + num;
+        let pos = "";
+
+        const nameEl = div.querySelector("h3.elementor-heading-title.elementor-size-default");
+        if (nameEl) name = nameEl.textContent.trim();
+
+        const posEl = div.querySelector("h6.elementor-heading-title.elementor-size-default");
+        if (posEl) pos = mapPosition(posEl.textContent.trim());
+
+        return { name, position: pos };
+
+    } catch {
+        return { name: "Player " + num, position: "" };
+    }
+}
+
+
+
+async function run() {
+    const container = document.getElementById("teamContainer");
+    container.innerHTML = "";
+
+    const soldPlayers = state.soldOrder;
+    const infoMap = {};
+
+    for (const num of soldPlayers) {
+        infoMap[num] = await loadPlayerInfo(num);
+    }
+
+    Object.keys(TEAM_NAMES).forEach(teamKey => {
+        const box = document.createElement("div");
+        box.className = "team-box";
+
+        const title = document.createElement("div");
+        title.className = "team-title";
+        title.textContent = TEAM_NAMES[teamKey];
+
+        const remaining = document.createElement("div");
+        remaining.className = "team-remaining";
+        remaining.textContent = "Remaining: " + state.teams[teamKey];
+
+        box.appendChild(title);
+        box.appendChild(remaining);
+
+        let count = 1;
+        [...soldPlayers].reverse().forEach(num => {
+             const p = state.players[num];
+             if (p.team === teamKey) {
+             const info = infoMap[num];
+             const row = document.createElement("div");
+             row.className = "player-entry";
+             row.textContent = count + ". " + info.name + " " + info.position;
+             box.appendChild(row);
+             count++;
+        }
+    });
+
+
+        container.appendChild(box);
+    });
+}
+
+run();
+</script>
+
+
+<!-- Players Button -->
+<button id="openPlayers" style="position:fixed;
+    top:20px;
+    right:20px;
+    background:#1e88e5;
+    color:white;
+    padding:12px 20px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    visibility: hidden;
+    font-weight: bold; /* Make font bold */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Gentle font */
+    cursor:pointer;
+    z-index:9999;">
+    Players
+</button>
+
+
+<!-- New Button 2 -->
+<button id="newButton2" style="position:fixed; top:320px; right:20px; background:#43a047; color:white; padding:12px 30px; border:none; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer; visibility: hidden; z-index:9999;" onclick="window.location.href='nascc_auction.html'">
+    Page 2
+</button>
+
+
+<!-- Player Sidebar -->
+<div id="playerSidebar" style="position:fixed;
+    top:0;
+    right:-300px;
+    width:200px;
+    height:100%;
+    background:white;
+    border-left:2px solid #ddd;
+    box-shadow:-4px 0 10px rgba(0,0,0,0.2);
+    transition:0.4s;
+    padding:20px;
+    overflow-y:auto;
+    z-index:99999;
+    font-weight: bold; /* Make text bold */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Gentle font */">
+
+    <h6 id="closePlayers" style="margin:0; font-size:16px; cursor:pointer; color:#1e88e5; text-align:center; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);">
+        Player List
+    </h6>
+
+    <ul style="list-style:none; padding:0; margin-top:15px;">    <!--PLAYER HTML LINK-->
+        <li><a href="Player 01.html" class="playerLink">Player 01</a></li>
+        <li><a href="Player 02.html" class="playerLink">Player 02</a></li>
+        <li><a href="Player 03.html" class="playerLink">Player 03</a></li>
+        <li><a href="Player 04.html" class="playerLink">Player 04</a></li>
+        <li><a href="Player 05.html" class="playerLink">Player 05</a></li>
+        <li><a href="Player 06.html" class="playerLink">Player 06</a></li>
+        <li><a href="Player 07.html" class="playerLink">Player 07</a></li>
+        <li><a href="Player 08.html" class="playerLink">Player 08</a></li>
+        <li><a href="Player 09.html" class="playerLink">Player 09</a></li>
+        <li><a href="Player 10.html" class="playerLink">Player 10</a></li>
+        <li><a href="Player 11.html" class="playerLink">Player 11</a></li>
+        <li><a href="Player 12.html" class="playerLink">Player 12</a></li>
+        <li><a href="Player 13.html" class="playerLink">Player 13</a></li>
+        <li><a href="Player 14.html" class="playerLink">Player 14</a></li>
+        <li><a href="Player 15.html" class="playerLink">Player 15</a></li>
+        <li><a href="Player 16.html" class="playerLink">Player 16</a></li>
+        <li><a href="Player 17.html" class="playerLink">Player 17</a></li>
+        <li><a href="Player 18.html" class="playerLink">Player 18</a></li>
+        <li><a href="Player 19.html" class="playerLink">Player 19</a></li>
+        <li><a href="Player 20.html" class="playerLink">Player 20</a></li>
+        <li><a href="Player 21.html" class="playerLink">Player 21</a></li>
+        <li><a href="Player 22.html" class="playerLink">Player 22</a></li>
+        <li><a href="Player 23.html" class="playerLink">Player 23</a></li>
+        <li><a href="Player 24.html" class="playerLink">Player 24</a></li>
+        <li><a href="Player 25.html" class="playerLink">Player 25</a></li>
+        <li><a href="Player 26.html" class="playerLink">Player 26</a></li>
+        <li><a href="Player 27.html" class="playerLink">Player 27</a></li>
+        <li><a href="Player 28.html" class="playerLink">Player 28</a></li>
+        <li><a href="Player 29.html" class="playerLink">Player 29</a></li>
+        <li><a href="Player 30.html" class="playerLink">Player 30</a></li>
+        <li><a href="Player 31.html" class="playerLink">Player 31</a></li>
+        <li><a href="Player 32.html" class="playerLink">Player 32</a></li>
+        <li><a href="Player 33.html" class="playerLink">Player 33</a></li>
+        <li><a href="Player 34.html" class="playerLink">Player 34</a></li>
+        <li><a href="Player 35.html" class="playerLink">Player 35</a></li>
+        <li><a href="Player 36.html" class="playerLink">Player 36</a></li>
+        <li><a href="Player 37.html" class="playerLink">Player 37</a></li>
+        <li><a href="Player 38.html" class="playerLink">Player 38</a></li>
+        <li><a href="Player 39.html" class="playerLink">Player 39</a></li>
+        <li><a href="Player 40.html" class="playerLink">Player 40</a></li>
+        <li><a href="Player 41.html" class="playerLink">Player 41</a></li>
+        <li><a href="Player 42.html" class="playerLink">Player 42</a></li>
+        <li><a href="Player 43.html" class="playerLink">Player 43</a></li>
+        <li><a href="Player 44.html" class="playerLink">Player 44</a></li>
+        <li><a href="Player 45.html" class="playerLink">Player 45</a></li>
+        <li><a href="Player 46.html" class="playerLink">Player 46</a></li>
+        <li><a href="Player 47.html" class="playerLink">Player 47</a></li>
+        <li><a href="Player 48.html" class="playerLink">Player 48</a></li>
+        <li><a href="Player 49.html" class="playerLink">Player 49</a></li>
+        <li><a href="Player 50.html" class="playerLink">Player 50</a></li>
+        <li><a href="Player 51.html" class="playerLink">Player 51</a></li>
+        <li><a href="Player 52.html" class="playerLink">Player 52</a></li>
+        <li><a href="Player 53.html" class="playerLink">Player 53</a></li>
+        <li><a href="Player 54.html" class="playerLink">Player 54</a></li>
+        <li><a href="Player 55.html" class="playerLink">Player 55</a></li>
+        <li><a href="Player 56.html" class="playerLink">Player 56</a></li>
+        <li><a href="Player 57.html" class="playerLink">Player 57</a></li>
+        <li><a href="Player 58.html" class="playerLink">Player 58</a></li>
+        <li><a href="Player 59.html" class="playerLink">Player 59</a></li>
+        <li><a href="Player 60.html" class="playerLink">Player 60</a></li>
+        <li><a href="Player 61.html" class="playerLink">Player 61</a></li>
+        <li><a href="Player 62.html" class="playerLink">Player 62</a></li>
+        <li><a href="Player 63.html" class="playerLink">Player 63</a></li>
+        <li><a href="Player 64.html" class="playerLink">Player 64</a></li>
+        <li><a href="Player 65.html" class="playerLink">Player 65</a></li>
+        <li><a href="Player 66.html" class="playerLink">Player 66</a></li>
+        <li><a href="Player 67.html" class="playerLink">Player 67</a></li>
+        <li><a href="Player 68.html" class="playerLink">Player 68</a></li>
+        <li><a href="Player 69.html" class="playerLink">Player 69</a></li>
+        <li><a href="Player 70.html" class="playerLink">Player 70</a></li>
+        <li><a href="Player 71.html" class="playerLink">Player 71</a></li>
+        <li><a href="Player 72.html" class="playerLink">Player 72</a></li>
+        <li><a href="Player 73.html" class="playerLink">Player 73</a></li>
+        <li><a href="Player 74.html" class="playerLink">Player 74</a></li>
+        <li><a href="Player 75.html" class="playerLink">Player 75</a></li>
+        <li><a href="Player 76.html" class="playerLink">Player 76</a></li>
+        <li><a href="Player 77.html" class="playerLink">Player 77</a></li>
+        <li><a href="Player 78.html" class="playerLink">Player 78</a></li>
+        <li><a href="Player 79.html" class="playerLink">Player 79</a></li>
+        <li><a href="Player 80.html" class="playerLink">Player 80</a></li>
+        <li><a href="Player 81.html" class="playerLink">Player 81</a></li>
+        <li><a href="Player 82.html" class="playerLink">Player 82</a></li>
+        <li><a href="Player 83.html" class="playerLink">Player 83</a></li>
+        <li><a href="Player 84.html" class="playerLink">Player 84</a></li>
+        <li><a href="Player 85.html" class="playerLink">Player 85</a></li>
+        <li><a href="Player 86.html" class="playerLink">Player 86</a></li>
+        <li><a href="Player 87.html" class="playerLink">Player 87</a></li>
+        <li><a href="Player 88.html" class="playerLink">Player 88</a></li>
+        <li><a href="Player 89.html" class="playerLink">Player 89</a></li>
+        <li><a href="Player 90.html" class="playerLink">Player 90</a></li>
+        <li><a href="Player 91.html" class="playerLink">Player 91</a></li>
+        <li><a href="Player 92.html" class="playerLink">Player 92</a></li>
+        <li><a href="Player 93.html" class="playerLink">Player 93</a></li>
+        <li><a href="Player 94.html" class="playerLink">Player 94</a></li>
+        <li><a href="Player 95.html" class="playerLink">Player 95</a></li>
+        <li><a href="Player 96.html" class="playerLink">Player 96</a></li>
+        <li><a href="Player 97.html" class="playerLink">Player 97</a></li>
+        <li><a href="Player 98.html" class="playerLink">Player 98</a></li>
+        <li><a href="Player 99.html" class="playerLink">Player 99</a></li>
+        <li><a href="Player 100.html" class="playerLink">Player 100</a></li>
+        <li><a href="Player 101.html" class="playerLink">Player 101</a></li>
+        <li><a href="Player 102.html" class="playerLink">Player 102</a></li>
+        <li><a href="Player 103.html" class="playerLink">Player 103</a></li>
+        <li><a href="Player 104.html" class="playerLink">Player 104</a></li>
+        <li><a href="Player 105.html" class="playerLink">Player 105</a></li>
+        <li><a href="Player 106.html" class="playerLink">Player 106</a></li>
+        <li><a href="Player 107.html" class="playerLink">Player 107</a></li>
+        <li><a href="Player 108.html" class="playerLink">Player 108</a></li>
+        <li><a href="Player 109.html" class="playerLink">Player 109</a></li>
+        <li><a href="Player 110.html" class="playerLink">Player 110</a></li>
+    </ul>
+</div>
+
+
+<!-- Unsold Sidebar -->
+<div id="unsoldSidebar" style="position:fixed;
+    top:0;
+    right:-300px;
+    width:250px;
+    height:100%;
+    background:white;
+    border-left:2px solid #ddd;
+    box-shadow:-4px 0 10px rgba(0,0,0,0.2);
+    transition:0.4s;
+    padding:20px;
+    overflow-y:auto;
+    z-index:99999;
+    font-weight:bold;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <h6 id="closeUnsold" style="margin:0; font-size:16px; cursor:pointer; color:#f44336; text-align:center;">Unsold Players</h6>
+  <ul id="unsoldList" style="list-style:none; padding:0; margin-top:15px; font-size:15px;"></ul>
+</div>
+
+
+<!-- FULL SYNC ENGINE -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  const TEAM_NAMES = {  // TEAM
+    A: "Team Azhar",
+    B: "Team Shihab",
+    C: "Team Rayeed",
+    D: "Team Fahim",
+    E: "Team Nabil",
+    F: "Team Sadab",
+    G: "Team Isnain",
+    H: "Team Meheraj",
+    I: "Team Adnan",
+    J: "Team Sami"
+};
+
+document.addEventListener('keydown', function (e) {
+    // Check for specific key press
+    if (e.key === 'z') {  // 'u' key for Players sidebar
+        const playerSidebar = document.getElementById('playerSidebar');
+        if (playerSidebar.style.right === '0px') {
+            playerSidebar.style.right = '-300px'; // Close sidebar
+        } else {
+            playerSidebar.style.right = '0'; // Open sidebar
+        }
+    }
+
+    if (e.key === 'x') {  // 'i' key for Cash sidebar
+        const cashSidebar = document.getElementById('cashSidebar');
+        if (cashSidebar.style.right === '0px') {
+            cashSidebar.style.right = '-300px'; // Close sidebar
+        } else {
+            cashSidebar.style.right = '0'; // Open sidebar
+        }
+    }
+
+    if (e.key === 'c') {  // 'o' key for Unsold sidebar
+        const unsoldSidebar = document.getElementById('unsoldSidebar');
+        if (unsoldSidebar.style.right === '0px') {
+            unsoldSidebar.style.right = '-300px'; // Close sidebar
+        } else {
+            unsoldSidebar.style.right = '0'; // Open sidebar
+        }
+    }
+});
+
+
+  /* =========================
+     Auction persistent state
+     ========================= */
+  const STORAGE_KEY = 'auctionState_v1';
+
+  function makeDefaultState() {
+    const teams = {};
+    'ABCDEFGHIJ'.split('').forEach((t, i) => teams[t] = 5000);
+    const players = {};
+    for (let i = 1; i <= 110; i++) {  // PLAYER HTML SERIAL
+      players[i] = { status: 'available', team: null, price: 0, ts: 0 };
+    }
+    return {
+      teams,
+      players,
+      soldOrder: [],   // newest sold at front
+      unsoldOrder: []  // newest unsold at front
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return makeDefaultState();
+      const parsed = JSON.parse(raw);
+      // If structure missing, default
+      if (!parsed.teams || !parsed.players) return makeDefaultState();
+      return parsed;
+    } catch (e) {
+      console.error('loadState error', e);
+      return makeDefaultState();
+    }
+  }
+
+  function saveState(state) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  let state = loadState();
+
+  /* =========================
+     Utilities
+     ========================= */
+  function playerDisplayName(i) {
+    return 'Player ' + String(i).padStart(2, '0');
+  }
+
+  function detectPlayerNumber() {
+    // tries headings for "Player NN"
+    const headings = document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for (const h of headings) {
+      const text = h.textContent.trim();
+      const m = text.match(/player\s*0*([0-9]{1,3})/i);
+      if (m) return Number(m[1]);
+    }
+    // fallback: try filename inference from location
+    const match = location.pathname.match(/player[\s-_]?0*([0-9]{1,3})/i);
+    if (match) return Number(match[1]);
+    return null;
+  }
+
+  const currentPlayer = detectPlayerNumber(); // null if not a player page
+
+  /* =========================
+     Render functions
+     ========================= */
+  function renderCashSidebar() {
+  const cashSidebar = document.getElementById('cashSidebar');
+  if (!cashSidebar) return;
+  const ul = cashSidebar.querySelector('ul');
+  if (!ul) return;
+  ul.innerHTML = '';
+  
+  // Check if a team has sold players and highlight accordingly
+  for (const t of Object.keys(state.teams)) {
+    const li = document.createElement('li');
+    
+    let highlight = ''; // Default no highlight
+    
+    // If the team has sold players, apply a highlight
+    if (state.soldOrder.some(playerNum => state.players[playerNum].team === t)) {
+      highlight = 'style="color: red; font-weight: bold;"';
+    }
+
+    li.innerHTML = `
+      <span class="teamName"${highlight}>${TEAM_NAMES[t]}</span>
+      <span class="teamCash"${highlight}>${state.teams[t]}</span>
+    `;
+    ul.appendChild(li);
+  }
+}
+
+
+  function buildPlayerLinkElement(num) {
+    // try to find original link (keeps same href if present)
+    // fallback to simple anchor that points to `Player NN.html` (common pattern)
+    let anchor;
+    const querySelectors = [
+      `a.playerLink[href$="Player ${String(num).padStart(2,'0')}.html"]`,
+      `a.playerLink[href$="Player%20${String(num).padStart(2,'0')}.html"]`,
+      `a.playerLink:contains("${playerDisplayName(num)}")`
+    ];
+    // simplest: find by innerText fallback later
+    anchor = document.querySelectorAll('.playerLink').length ? null : null;
+
+    // We'll create a new <a> but keep text same
+    const a = document.createElement('a');
+    a.href = `Player ${String(num).padStart(2,'0')}.html`;
+    a.className = 'playerLinkItem';
+    a.textContent = playerDisplayName(num);
+    a.style.display = 'block';
+    a.style.padding = '6px 0';
+    a.style.textDecoration = 'none';
+    a.style.color = '#111';
+    a.dataset.player = String(num);
+    a.addEventListener('click', function () {
+      // when clicking a player from sidebar, close sidebars if needed
+      // letting natural navigation happen
+    });
+    return a;
+  }
+
+  function renderPlayerSidebar() {
+    const playerSidebar = document.getElementById('playerSidebar');
+    if (!playerSidebar) return;
+    const ul = playerSidebar.querySelector('ul');
+    if (!ul) return;
+
+    // Build ordered array: soldOrder first (most recent at top),
+    // then available (by number ascending), then unsold (maybe leave at bottom)
+    const sold = state.soldOrder.slice(); // already with newest at front
+    const soldElems = sold.map(n => {
+      const a = buildPlayerLinkElement(n);
+      a.style.color = 'green';
+      a.style.fontWeight = '700';
+      return a;
+    });
+
+    document.addEventListener('keydown', function (e) {
+    if (e.key.toLowerCase() === 'p') {
+        const hotSidebar = document.getElementById('hotSidebar');
+
+        if (hotSidebar.style.right === '0px') {
+            // CLOSE drawer
+            hotSidebar.style.right = '-300px';
+        } else {
+            // OPEN drawer
+            renderHotSidebar();
+            hotSidebar.style.right = '0';
+        }
+    }
+});
+
+
+    const available = [];
+    for (let i = 1; i <= 110; i++) {  // PLAYER HTML SERIAL
+      if (state.players[i].status === 'available') available.push(i);
+    }
+    available.sort((a,b) => a-b);
+    const availableElems = available.map(n => {
+      const a = buildPlayerLinkElement(n);
+      a.style.color = '#111';
+      a.style.fontWeight = '400';
+      return a;
+    });
+
+    const unsold = state.unsoldOrder.slice(); // newest at front
+    const unsoldElems = unsold.map(n => {
+      const a = buildPlayerLinkElement(n);
+      a.style.color = 'red';
+      a.style.fontWeight = '700';
+      return a;
+    });
+
+    // clear and append: sold, available, unsold
+    ul.innerHTML = '';
+    if (soldElems.length) {
+      const header = document.createElement('li');
+      header.textContent = 'Sold Players';
+      header.style.marginTop = '4px';
+      header.style.color = 'green';
+      header.style.fontSize = '13px';
+      header.style.fontWeight = '700';
+      ul.appendChild(header);
+    }
+    soldElems.forEach(a => {
+      const li = document.createElement('li');
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+
+    if (availableElems.length) {
+      const header2 = document.createElement('li');
+      header2.textContent = 'Available';
+      header2.style.marginTop = '8px';
+      header2.style.color = '#1e88e5';
+      header2.style.fontSize = '13px';
+      header2.style.fontWeight = '700';
+      ul.appendChild(header2);
+    }
+    availableElems.forEach(a => {
+      const li = document.createElement('li');
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+
+    if (unsoldElems.length) {
+      const header3 = document.createElement('li');
+      header3.textContent = 'Unsold';
+      header3.style.marginTop = '8px';
+      header3.style.color = 'red';
+      header3.style.fontSize = '13px';
+      header3.style.fontWeight = '700';
+      ul.appendChild(header3);
+    }
+    unsoldElems.forEach(a => {
+      const li = document.createElement('li');
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+
+    // Highlight in the sidebar the current player page (if any)
+    if (currentPlayer) {
+      const matches = ul.querySelectorAll('[data-player="' + currentPlayer + '"]');
+      matches.forEach(m => {
+        m.style.textDecoration = 'underline';
+      });
+    }
+  }
+
+  function renderUnsoldSidebar() {
+    const unsoldSidebar = document.getElementById('unsoldSidebar');
+    if (!unsoldSidebar) return;
+    const ul = document.getElementById('unsoldList');
+    if (!ul) return;
+    ul.innerHTML = '';
+    // unsoldOrder newest at front
+    for (const n of state.unsoldOrder) {
+      const li = document.createElement('li');
+      li.style.color = 'red';
+      li.style.fontWeight = '700';
+      li.style.padding = '6px 0';
+      // clicking should navigate to that player's page
+      const a = document.createElement('a');
+      a.href = `Player ${String(n).padStart(2,'0')}.html`;
+      a.textContent = playerDisplayName(n);
+      a.style.color = 'red';
+      a.style.fontWeight = '700';
+      ul.appendChild(li).appendChild(a);
+    }
+  }
+
+  function renderHotSidebar() {
+    const ul = document.getElementById('hotList');
+    ul.innerHTML = '';
+
+    const soldPlayers = state.soldOrder
+        .map(num => ({
+            num,
+            name: getElementorPlayerName() || playerDisplayName(num),
+            team: TEAM_NAMES[state.players[num].team],
+            price: state.players[num].price
+        }))
+        .filter(p => p.price > 0)
+        .sort((a, b) => b.price - a.price);
+
+    soldPlayers.forEach((p, index) => {
+        const li = document.createElement('li');
+        li.className = "hot-row";
+
+        li.innerHTML = `
+            <span class="hot-index">${index + 1}</span>
+            <span class="hot-name">${p.name}</span>
+            <span class="hot-team">${p.team}</span>
+            <span class="hot-price">${p.price}</span>
+        `;
+
+        ul.appendChild(li);
+    });
+}
+
+
+
+  function refreshAll() {
+    renderCashSidebar();
+    renderPlayerSidebar();
+    renderUnsoldSidebar();
+    renderHotSidebar();
+    syncCurrentPlayerStateUI();
+}
+
+
+  /* =========================
+     Auction action handlers
+     ========================= */
+  function canAfford(team, amount) {
+    return state.teams[team] >= amount;
+  }
+
+  function updateTeamCash(team, amount) {
+    // subtract amount (assumes validation already done)
+    state.teams[team] = Math.max(0, state.teams[team] - amount);
+    saveState(state);
+    renderCashSidebar();
+  }
+
+  function ensureRemovedFromUnsoldOrder(playerNum) {
+    const idx = state.unsoldOrder.indexOf(playerNum);
+    if (idx !== -1) state.unsoldOrder.splice(idx, 1);
+  }
+
+  function ensureRemovedFromSoldOrder(playerNum) {
+    const idx = state.soldOrder.indexOf(playerNum);
+    if (idx !== -1) state.soldOrder.splice(idx, 1);
+  }
+
+  function completeSale(team, price) {
+    if (!currentPlayer) return;
+    const p = currentPlayer;
+    // validate purse
+    if (!canAfford(team, price)) {
+      alert(`${TEAM_NAMES[team]} doesn't have enough balance (${state.teams[team]}). Cannot buy at ${price}.`);
+      return false;
+    }
+    // set player sold
+    state.players[p] = { status: 'sold', team, price, ts: Date.now() };
+
+    // put player at front of soldOrder
+    ensureRemovedFromSoldOrder(p);
+    state.soldOrder.unshift(p);
+    // remove from unsold if present
+    ensureRemovedFromUnsoldOrder(p);
+
+    // deduct team purse
+    updateTeamCash(team, price);
+
+    saveState(state);
+    refreshAll();
+    return true;
+  }
+
+  function markUnsold(playerNum) {
+    const p = playerNum;
+    state.players[p] = { status: 'unsold', team: null, price: 0, ts: Date.now() };
+    ensureRemovedFromSoldOrder(p);
+    // add to unsoldOrder at front
+    const idx = state.unsoldOrder.indexOf(p);
+    if (idx !== -1) state.unsoldOrder.splice(idx,1);
+    state.unsoldOrder.unshift(p);
+    saveState(state);
+    refreshAll();
+  }
+
+  /* =========================
+     Current player UI binding
+     ========================= */
+  // price button and team key functionality uses local per-page variables,
+  // but finalizing sale modifies persistent state.
+  const priceBtn = document.getElementById('priceButton');
+  if (priceBtn) {
+    let currentPrice = 20;
+    let started = false;
+    let ended = false;
+
+    function syncCurrentPlayerStateUI() {
+      if (!currentPlayer || !priceBtn) return;
+      const playerObj = state.players[currentPlayer];
+      if (!playerObj || playerObj.status === 'available') {
+        // available
+        priceBtn.innerText = started ? `Bidding Price: ${currentPrice}` : 'Base Price: 20';
+        priceBtn.style.background = '#8A2BE2';
+        priceBtn.style.color = 'white';
+        ended = false;
+      } else if (playerObj.status === 'sold') {
+        priceBtn.innerText = `Sold to ${TEAM_NAMES[playerObj.team]} at ${playerObj.price}`;
+        priceBtn.style.background = 'green';
+        priceBtn.style.color = 'white';
+        ended = true;
+        // also highlight main heading
+        markMainHeadingSold(currentPlayer);
+      } else if (playerObj.status === 'unsold') {
+        priceBtn.innerText = 'UNSOLD';
+        priceBtn.style.background = 'red';
+        priceBtn.style.color = 'white';
+        ended = true;
+        markMainHeadingUnsold(currentPlayer);
+      }
+    }
+
+    function markMainHeadingSold(num) {
+      const headings = document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+      headings.forEach(h => {
+        if (h.textContent.trim().toLowerCase() === (`player ${num}`).toLowerCase()) {
+          h.style.color = 'green';
+          h.style.fontWeight = '700';
+        }
+      });
+    }
+    function markMainHeadingUnsold(num) {
+      const headings = document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+      headings.forEach(h => {
+        if (h.textContent.trim().toLowerCase() === (`player ${num}`).toLowerCase()) {
+          h.style.color = 'red';
+          h.style.fontWeight = '700';
+        }
+      });
+    }
+
+    syncCurrentPlayerStateUI(); // initial sync
+
+    function doBidding() {
+      if (ended) return;
+      if (!started) {
+        started = true;
+        currentPrice = 20;
+      } else {
+        currentPrice += 10;
+      }
+      priceBtn.innerText = `Bidding Price: ${currentPrice}`;
+      priceBtn.style.background = 'green';
+      priceBtn.style.color = 'white';
+    }
+
+    function teamWins(team) {
+      if (ended) return;
+      // If bidding not started, seller is doing direct signing at base price or currentPrice (we treat same)
+      const finalPrice = started ? currentPrice : currentPrice; // currentPrice holds 20 if not started
+      const ok = completeSale(team, finalPrice);
+      if (ok) {
+        ended = true;
+        priceBtn.innerText = `Sold to ${TEAM_NAMES[team]} at ${finalPrice}`;
+        priceBtn.style.background = 'green';
+        priceBtn.style.color = 'white';
+      }
+    }
+
+    function doUnsold() {
+
+      // If already UNSOLD → restart auction
+      if (ended && priceBtn.innerText === 'UNSOLD') {
+          ended = false;
+          started = false;
+          currentPrice = 20;
+          priceBtn.innerText = 'Base Price: 20';
+          priceBtn.style.background = '#8A2BE2';
+          priceBtn.style.color = 'white';
+          // Also change player state back to available (temporary)
+          state.players[currentPlayer].status = 'available';
+          saveState(state);
+          refreshAll();
+          return;
+      }
+
+      // First time marking UNSOLD
+      markUnsold(currentPlayer);
+      ended = true;
+      priceBtn.innerText = 'UNSOLD';
+      priceBtn.style.background = 'red';
+      priceBtn.style.color = 'white';
+}
+
+
+    // Link keyboard and click events
+    priceBtn.addEventListener('click', function () {
+
+      // If UNSOLD → restart auction
+      if (ended && priceBtn.innerText === 'UNSOLD') {
+          ended = false;
+          started = false;
+          currentPrice = 20;
+          priceBtn.innerText = 'Base Price: 20';
+          priceBtn.style.background = '#8A2BE2';
+          priceBtn.style.color = 'white';
+          state.players[currentPlayer].status = 'available';
+          saveState(state);
+          refreshAll();
+          return;
+      }
+
+      // Normal bidding
+      doBidding();
+});
+
+
+    // Team buttons (hidden) if present
+    const teamButtons = document.querySelectorAll('.teamButton');
+    teamButtons.forEach(btn => {
+      btn.addEventListener('click', function () {
+        const team = btn.dataset.team;
+        teamWins(team);
+      });
+    });
+
+    // Cancel button if present -> unsold
+    const cancelBtn = document.getElementById('cancelButton');
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', function () {
+        doUnsold();
+      });
+    }
+
+    // Keyboard shortcuts
+    const keyToTeam = { 1: 'A', 2: 'B', 3: 'C', 4: 'D', 5: 'E', 6: 'F', 7: 'G', 8: 'H', 9: 'I', 0: 'J' };
+
+    document.addEventListener('keydown', function (e) {
+      const key = e.key.toLowerCase();
+      if (e.key === 'ArrowRight') {
+
+    // If UNSOLD, restart auction
+    if (ended && priceBtn.innerText === 'UNSOLD') {
+        ended = false;
+        started = false;
+        currentPrice = 20;
+        priceBtn.innerText = 'Base Price: 20';
+        priceBtn.style.background = '#8A2BE2';
+        priceBtn.style.color = 'white';
+        state.players[currentPlayer].status = 'available';
+        saveState(state);
+        refreshAll();
+        return;
+    }
+
+    doBidding();
+}
+      if (e.key === 'ArrowLeft') doUnsold();
+      if (key in keyToTeam) teamWins(keyToTeam[key]);
+    });
+
+    // Provide a function accessible to other scripts to re-sync if needed
+    window.auctionSync = syncCurrentPlayerStateUI;
+  } // end if priceBtn
+
+  /* =========================
+     Sidebars open/close controls (Players, Cash, Unsold)
+     ========================= */
+  // existing selectors in your page: openPlayers, closePlayers, openCash, closeCash
+  const playerSidebar = document.getElementById('playerSidebar');
+  const openPlayers = document.getElementById('openPlayers');
+  const closePlayers = document.getElementById('closePlayers');
+  const openCash = document.getElementById('openCash');
+  const closeCash = document.getElementById('closeCash');
+  const unsoldSidebar = document.getElementById('unsoldSidebar');
+  const openUnsold = document.getElementById('openUnsold');
+  const closeUnsold = document.getElementById('closeUnsold');
+
+  if (openPlayers && playerSidebar) {
+    openPlayers.addEventListener('click', () => {
+      playerSidebar.style.right = '0';
+      if (openCash) openCash.style.display = 'none';
+      if (openUnsold) openUnsold.style.display = 'none';
+    });
+  }
+  if (closePlayers && playerSidebar) {
+    closePlayers.addEventListener('click', () => {
+      playerSidebar.style.right = '-300px';
+      if (openCash) openCash.style.display = 'block';
+      if (openUnsold) openUnsold.style.display = 'block';
+    });
+  }
+
+  if (openCash && document.getElementById('cashSidebar')) {
+    const cashSidebar = document.getElementById('cashSidebar');
+    openCash.addEventListener('click', () => {
+      cashSidebar.style.right = '0';
+      if (openPlayers) openPlayers.style.display = 'none';
+      if (openUnsold) openUnsold.style.display = 'none';
+    });
+    if (closeCash) {
+      closeCash.addEventListener('click', () => {
+        cashSidebar.style.right = '-300px';
+        if (openPlayers) openPlayers.style.display = 'block';
+        if (openUnsold) openUnsold.style.display = 'block';
+      });
+    }
+  }
+
+  if (openUnsold && unsoldSidebar) {
+    openUnsold.addEventListener('click', () => {
+      unsoldSidebar.style.right = '0';
+      if (openPlayers) openPlayers.style.display = 'none';
+      if (openCash) openCash.style.display = 'none';
+    });
+  }
+  if (closeUnsold && unsoldSidebar) {
+    closeUnsold.addEventListener('click', () => {
+      unsoldSidebar.style.right = '-300px';
+      if (openPlayers) openPlayers.style.display = 'block';
+      if (openCash) openCash.style.display = 'block';
+    });
+  }
+
+const hotSidebar = document.getElementById('hotSidebar');
+const openHot = document.getElementById('openHot');
+const closeHot = document.getElementById('closeHot');
+
+if (openHot && hotSidebar) {
+    openHot.addEventListener('click', () => {
+        renderHotSidebar();
+        hotSidebar.style.right = '0';
+        if (openPlayers) openPlayers.style.display = 'none';
+        if (openCash) openCash.style.display = 'none';
+        if (openUnsold) openUnsold.style.display = 'none';
+    });
+}
+
+if (closeHot && hotSidebar) {
+    closeHot.addEventListener('click', () => {
+        hotSidebar.style.right = '-300px';
+        if (openPlayers) openPlayers.style.display = 'block';
+        if (openCash) openCash.style.display = 'block';
+        if (openUnsold) openUnsold.style.display = 'block';
+    });
+}
+
+  /* =========================
+     Reset button
+     ========================= */
+  const resetBtn = document.getElementById('resetAuction');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      if (!confirm('Reset auction to defaults? This will clear all sales and purses.')) return;
+      state = makeDefaultState();
+      saveState(state);
+      refreshAll();
+      // reload page to update UI on other pages (optional)
+      window.location.reload();
+    });
+  }
+
+  /* =========================
+     Mark links in sidebars when state changes (color/weight)
+     ========================= */
+  function syncCurrentPlayerStateUI() {
+    // re-run any per-page UI updates
+    if (window.auctionSync) window.auctionSync();
+  }
+
+  /* =========================
+     First-time migration for older saved data if necessary (keeps simple)
+     ========================= */
+  // (omitted complex migration for brevity)
+
+  /* =========================
+     Initial render
+     ========================= */
+  renderCashSidebar();
+  renderPlayerSidebar();
+  renderUnsoldSidebar();
+  syncCurrentPlayerStateUI();
+
+  // Expose some debug helpers
+  window.auctionState = state;
+  window.saveAuctionState = function () { saveState(state); renderCashSidebar(); renderPlayerSidebar(); renderUnsoldSidebar(); };
+
+  function getElementorPlayerName() {
+    const el = document.querySelector(".elementor-heading-title.elementor-size-default");
+    if (el) return el.textContent.trim();
+    return null;
+}
+
+});
+</script>
+<script>
+        // Listen for key presses
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'a') {  // If 'l' is pressed
+                window.location.href = 'nascc_auction.html';  // Navigate to page2.html
+            }
+        });
+    </script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const newName = "Junayed Ahmed (GK)";
+
+    // Force replace wherever player name appears
+    const nameElements = document.querySelectorAll('.elementor-heading-title, h1, h2, h3, .player-name');
+    nameElements.forEach(el => {
+        if (el.textContent.trim() === "Player 1") {
+            el.textContent = newName;
+        }
+    });
+
+    // If using your player state system
+    if (typeof currentPlayer !== "undefined" && currentPlayer === 1) {
+        if (state.players && state.players[1]) {
+            state.players[1].name = newName;
+            saveState(state);
+        }
+    }
+});
+</script>
+</body>
+</html>
